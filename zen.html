@@ -13,17 +13,18 @@ button{border:1px solid #cf77ac;padding:9px 20px;border-radius:30px;box-shadow:0
 canvas{display:block;margin:0 auto 16px;border-radius:16px;width:94%;touch-action:none;cursor:crosshair;box-shadow:0 0 0 2px #eeb4d6}
 p{padding:0 12px}button:hover,nav a:hover{filter:brightness(.95)}
 #tools{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:14px 6px}#tools button{padding:8px 12px}button[aria-pressed=true]{background:#903668;color:white}#hint{margin:10px auto;font-size:15px}#status{display:block;margin:0 0 12px;color:#983660;font-size:14px}button:disabled{opacity:.55}main{margin:2vh auto}canvas{margin-bottom:12px}
+#options{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:12px 8px 0;font-size:14px}select,input{font:inherit;color:#803361;background:white;border:1px solid #da82b1;border-radius:9px;padding:6px}input{height:34px;width:46px;padding:2px}#options button{padding:7px 11px}#tools{margin:8px}#options:empty{display:none}#hint{min-height:22px}#status{padding:0 10px}
 </style>
 <main><header><a href="./#zen">♡ back home</a><h1>✧ quiet corner ✧</h1></header>
 <nav><a href="#pond">lily pond</a><a href="#sand">soft sand</a><a href="#stars">star stitch</a></nav>
-<div id="tools"></div><p id="hint"></p><canvas width="900" height="540" tabindex="0" aria-describedby="hint"></canvas>
+<div id="options"></div><div id="tools"></div><p id="hint"></p><canvas width="900" height="540" tabindex="0" aria-describedby="hint"></canvas>
 <output id="status"></output><button id="undo">♡ Undo</button> <button id="reset">↻ Start fresh</button>
 </main>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),pi=Math.PI,r=Math.random
 const slow=matchMedia('(prefers-reduced-motion: reduce)').matches, tau=pi*2
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
-const choices={pond:['Feed','Ripples'],sand:['Rake','Finger','Dunes','Smooth','Castle','Shells'],stars:['Stitch','Stardust','Aurora']}
+const choices={pond:['Feed','Bubbles','Flowers','Toy','Ripples','Net','Breed'],sand:['Rake','Finger','Dunes','Smooth','Castle','Shells','Starfish','Pebbles','Blossom','Crab','Pearl'],stars:['Stitch','Stardust','Aurora']}
 const selected={pond:'Feed',sand:'Rake',stars:'Stitch'}, art={sand:[],stars:[]}
 let mode,tool,stroke,drag,clock=0,last=0,frame,audio,sound=false,notes=0,lastNote=-1,particles=[],ripples=[],food=[],fed=0
 const fish=[],colors=['#fb704c','#ffb834','#fe79aa','#a291eb','#72cee7']
@@ -31,7 +32,61 @@ function baby(i){return {x:250+i%4*117,y:170+i%3*89,a:i*2,tone:colors[i%5],size:
 try{fed=clamp(parseInt(localStorage.getItem('bunni.koi'))||0,0,72)}catch{}
 function family(){fish.length=0;for(let i=0;i<3+Math.floor(fed/6);i++)fish.push(baby(i))}
 family()
-function save(){try{localStorage.setItem('bunni.koi',fed)}catch{}}
+
+let held=[],visitor=null,wait=5,pair=null,weather='Sunny',pick='#fa78b7',scene='Sunset',spin=false,arm=0,notice='',until=0
+const skies={Sunny:['#2f9fb4','#a8efd1'],Rain:['#315879','#67aaba'],Snow:['#80aac7','#d1effd'],Night:['#14214e','#335682']}
+const beaches={Sunset:['#ffdcae','#f3a688'],Lagoon:['#fff1bc','#edc492'],Lavender:['#ebd9ff','#bda4de'],Spinner:['#ffdfbc','#edac97']}
+const hints={Sunny:'The koi explore on their own.',Rain:'The koi chase raindrops.',Snow:'The koi gather for warmth.',Night:'Sleepy koi drift under the stars.'}
+function say(t){notice=t;until=clock+4;statusText()}
+function save(){try{localStorage.setItem('bunni.pond2',JSON.stringify({fish,held,fed}))}catch{}}
+try{let data=JSON.parse(localStorage.getItem('bunni.pond2'));if(data){fish.splice(0,fish.length,...data.fish);held=data.held;fed=data.fed}}catch{}
+fed%=6
+function hatch(a,b){
+let child=baby(3);child.x=(a.x+b.x)/2;child.y=(a.y+b.y)/2
+child.tone=r()<.5?a.tone:b.tone
+fish.push(child);burst(child.x,child.y,26,'#fff7ba');say('A baby koi hatched! ♡');save()
+}
+function tapPond(p){
+let nearest=[...fish].sort((a,b)=>dist(p,a)-dist(p,b))[0]
+if(tool==='Net'||tool==='Breed'){
+let wild=visitor&&dist(visitor,p)<62,chosen=wild?visitor:nearest
+if(!chosen||dist(chosen,p)>62)return say('Tap closer to a koi.')
+if(tool==='Net'){
+if(held.length>=40)return say('Release a koi to make room.')
+if(wild){visitor=null;wait=42}else fish.splice(fish.indexOf(chosen),1)
+held.push(chosen);pair=null;save();controls();say(wild?'Rare koi caught! Release it to keep it in your pond.':'Koi moved to the holding pool.');return
+}
+if(wild||chosen.size<1)return say('Choose a grown koi in your pond.')
+if(fish.length>=30)return say('Net a koi to make room.')
+if(!pair||pair===chosen){pair=chosen;return say('Now choose a different grown koi.')}
+hatch(pair,chosen);pair=null;return
+}
+if(tool!=='Ripples'&&food.length<32)food.push({...p,kind:tool,t:clock})
+ripples.push({...p,t:clock,call:tool==='Ripples'});ripples=ripples.slice(-10);statusText()
+}
+function sky(dt){
+wait-=dt
+if(!visitor&&wait<=0){let left=r()<.5;visitor={x:left?-35:935,y:120+r()*290,a:left?0:pi,size:1.32,tone:['#ffce36','#cf87ff','#54efdc'][Math.floor(r()*3)],rare:true};statusText()}
+if(visitor){
+visitor.x+=Math.cos(visitor.a)*dt*29;visitor.y+=Math.sin(clock*1.6)*dt*9
+glow(visitor.x,visitor.y,77,'#fffbcf99');drawFish(visitor,0)
+if(visitor.x>970||visitor.x< -70){visitor=null;wait=40+r()*20;statusText()}}
+let t=slow?0:clock
+for(let i=0;i<60;i++){
+let x=i*137%900,y=(i*71+t*(weather==='Rain'?275:29))%540
+if(weather==='Rain')line(x,y,x-6,y+17,'#d6f5ff91',2)
+if(weather==='Snow')oval(x+12*Math.sin(t+i),y,3,3,'#fff')
+if(weather==='Night')star(x,i*71%540,3+2*Math.sin(i+t))}
+if(weather==='Night'){glow(725,90,110,'#ffedbf88');oval(725,90,29,29,'#fff4ca')}
+if(notice&&clock>until){notice='';statusText()}
+}
+function treat(p){
+let {x,y,kind}=p
+if(kind==='Feed'){oval(x,y,8,8,'#fff4bf');oval(x,y,6,6,'#bd6936')}
+if(kind==='Bubbles'){for(let n of [-1,0,1]){oval(x+n*16,y+n*n*10,13,13,'#c9eeff99');oval(x+n*16-5,y+n*n*10-5,4,3,'white')}}
+if(kind==='Flowers'){for(let i=0;i<6;i++)oval(x+13*Math.cos(i*tau/6),y+13*Math.sin(i*tau/6),10,10,'#ffb2d1');oval(x,y,8,8,'#fff382')}
+if(kind==='Toy'){oval(x,y,21,21,'#ff79aa');oval(x,y,15,21,'#fff3cc');oval(x,y,7,21,'#97abff');oval(x-7,y-9,5,4,'white')}
+}
 function layer(){let b=document.createElement('canvas');b.width=900;b.height=540;return b}
 let base=layer(),paper=layer(),grain=layer(),pen=g
 function oval(x,y,w,h,col,a=0){pen.beginPath();pen.ellipse(x,y,w,h,a,0,tau);pen.fillStyle=col;pen.fill()}
@@ -41,7 +96,7 @@ function star(x,y,s,col='#fff8c5'){pen.beginPath();for(let j=0;j<8;j++){let a=j*
 function background(){
 pen=base.getContext('2d')
 let f=pen.createLinearGradient(0,0,80,540)
-;({pond:['#339ba9','#98e5ce'],sand:['#f6d4a5','#e8b582'],stars:['#231e54','#875798']}[mode]).forEach((v,i)=>f.addColorStop(i,v))
+;({pond:skies[weather],sand:beaches[scene],stars:['#231e54','#875798']}[mode]).forEach((v,i)=>f.addColorStop(i,v))
 pen.fillStyle=f;pen.fillRect(0,0,900,540)
 if(mode==='pond'){
 for(let i=0;i<110;i++)oval(r()*900,r()*540,r()*60,1+r()*3,'#eaffff26')
@@ -54,6 +109,13 @@ for(let i=0;i<14;i++)star(r()*900,r()*540,4+r()*5)
 glow(775,86,85,'#ffedac77');pen.beginPath();pen.arc(775,86,40,-1.3,2.15);pen.quadraticCurveTo(798,95,786,47);pen.fillStyle='#fff7c4';pen.fill()
 }
 if(mode==='sand'){
+if(scene==='Lagoon'||scene==='Lavender'){
+for(let x=0;x<900;x++){
+let h=57+15*Math.sin(x/70)+8*Math.cos(x/35)
+line(x,0,x,h+6,'#fff6e7',2);line(x,0,x,h,scene==='Lagoon'?'#7fdcd6':'#9998d6',2)
+}
+for(let i=0;i<38;i++)oval(r()*900,r()*34,12,1.5,'#ffffff66')
+}
 for(let i=0;i<22;i++)glow(r()*900,r()*540,180,'#fff1ce33')
 pen=grain.getContext('2d');pen.clearRect(0,0,900,540)
 let im=pen.createImageData(900,540)
@@ -63,19 +125,33 @@ pen.putImageData(im,0,0)
 pen=g
 }
 function koi(f,i,dt){
-let target=food.reduce((a,b)=>!a||dist(f,b)<dist(f,a)?b:a,null),wave=ripples.at(-1)
-let a=clock*.44+i*2.3
-let dest=target||wave||{x:450+Math.cos(a)*(245+i%3*40),y:270+Math.sin(a*1.45)*170}
-if(!target&&wave)dest={x:wave.x+65*Math.cos(a),y:wave.y+65*Math.sin(a)}
-let angle=Math.atan2(dest.y-f.y,dest.x-f.x),diff=angle-f.a
-f.a+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*6)
-let v=Math.min(dist(f,dest),dt*(target?175:68)*f.size)
-if(!slow||target||wave){f.x=clamp(f.x+v*Math.cos(f.a),24,876);f.y=clamp(f.y+v*Math.sin(f.a),20,520)}
-if(target&&dist(f,target)<32*f.size+5){
-food.splice(food.indexOf(target),1);fed=Math.min(72,fed+1);save()
-if(fish.length<3+Math.floor(fed/6)){fish.push({...baby(fish.length),x:f.x,y:f.y});burst(f.x,f.y,24,'#fff7ba')}
-burst(f.x,f.y,6,'#ffb3da');statusText()
+
+if(!f.goal||dist(f,f.goal)<38||f.next<clock){
+f.next=clock+2+r()*5
+f.goal=weather==='Snow'?{x:340+r()*220,y:190+r()*160}:{x:50+r()*800,y:45+r()*450}
 }
+let target=food.reduce((a,b)=>!a||dist(f,b)<dist(f,a)?b:a,null),wave=ripples.at(-1)
+let dest=target||(wave?.call?wave:null)||f.goal
+let diff=Math.atan2(dest.y-f.y,dest.x-f.x)-f.a
+f.a+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*7)
+let v=Math.min(dist(f,dest),dt*(target?162:wave?.call?120:({Rain:115,Sunny:61,Snow:27,Night:18})[weather])*(.85+.15*f.size))
+if(!slow||target||wave){f.x=clamp(f.x+v*Math.cos(f.a),19,881);f.y=clamp(f.y+v*Math.sin(f.a),18,522)}
+if(target&&dist(f,target)<32*f.size+9){
+if(target.kind==='Toy'&&clock-target.t<11){target.x=75+r()*750;target.y=70+r()*400}
+else food.splice(food.indexOf(target),1)
+if(target.kind==='Feed'){
+if(f.size<1)f.size=Math.min(1,f.size+.16)
+let mate=fish.find(k=>k!==f&&k.size>=1)
+if(f.size>=1&&mate&&fish.length<30){fed++;if(fed>=6){fed=0;hatch(f,mate)}}
+save()
+}
+if(target.kind==='Flowers')ripples.push({...target,t:clock,call:true})
+burst(f.x,f.y,target.kind==='Bubbles'?28:9,target.kind==='Bubbles'?'#ccffff':'#ffc2d9');statusText()
+}
+drawFish(f,i)}
+function drawFish(f,i){
+if(f===pair)glow(f.x,f.y,60,'#ff94ccff')
+if(f.rare)star(f.x,f.y-34,14)
 g.save();g.translate(f.x,f.y);g.rotate(f.a);g.scale(f.size,f.size)
 oval(0,8,37,17,'#165f7933')
 let wag=slow?0:Math.sin(clock*7+i)*.23
@@ -88,8 +164,9 @@ function pond(dt){
 for(let [x,y] of [[65,68],[152,27],[825,456],[745,514],[881,114]]){
 oval(x,y+5,61,45,'#377e77');oval(x,y,61,45,'#71c593')
 for(let j=0;j<9;j++){let a=j*tau/9;oval(x+17*Math.cos(a),y+14*Math.sin(a),20,10,j%2?'#ffacd6':'#fff0fa',a)}oval(x,y,10,9,'#ffe28f')}
-fish.forEach((f,i)=>koi(f,i,dt))
-for(let p of food){oval(p.x,p.y,7,7,'#fff4bf');oval(p.x,p.y,5,5,'#c17b3d')}
+if(weather==='Rain'&&r()<dt*2){let p={x:80+r()*740,y:60+r()*420,t:clock};ripples.push(p);if(fish.length)fish[Math.floor(r()*fish.length)].goal=p}
+fish.forEach((f,i)=>koi(f,i,dt));sky(dt)
+for(let p of food)treat(p)
 let count=ripples.length;ripples=ripples.filter(p=>clock-p.t<2);if(count!==ripples.length)statusText()
 for(let p of ripples){let d=(clock-p.t)/2;g.strokeStyle='rgba(255,255,255,'+(1-d)*.8+')';g.lineWidth=3;g.beginPath();g.ellipse(p.x,p.y,slow?20:d*105,slow?13:d*68,0,0,tau);g.stroke()}
 }
@@ -109,8 +186,33 @@ line(0,-103,0,-153,'#865344',4);pen.fillStyle='#ed659e';pen.beginPath();pen.move
 tower(0,-106,67,110);tower(0,-46,105,54);tower(-59,-72,44,82);tower(59,-72,44,82)
 line(0,-14,0,0,'#ffe4ab',34);line(0,-14,0,0,'#834e33',26);pen.restore()
 }
+
+function sweep(a,b){
+pen.save();pen.translate(450,270);pen.scale(1,.59)
+for(let z of [0,pi]){pen.save();pen.beginPath();pen.moveTo(0,0);pen.arc(0,0,530,a+z-.015,b+z+.015);pen.clip();pen.setTransform(1,0,0,1,0,0);pen.drawImage(base,0,0);pen.restore()}
+pen.restore()
+}
+function spinner(dt){
+if(spin){
+let s=art.sand.at(-1)
+if(s?.tool!=='Sweep'){s={tool:'Sweep',pts:[{x:arm,y:arm}]};art.sand.push(s);statusText()}
+let a=arm;arm+=dt*.57;s.pts[0].y=arm
+pen=paper.getContext('2d');sweep(a,arm);pen=g
+}
+}
+function bar(){
+let dx=525*Math.cos(arm),dy=310*Math.sin(arm)
+for(let [d,w,col] of [[6,22,'#8f493f66'],[0,20,'#995548'],[0,15,'#eb996d'],[-4,4,'#ffdfac']])line(450-dx,270-dy+d,450+dx,270+dy+d,col,w)
+oval(450,270,26,26,'#a85469');oval(450,267,23,23,'#ffacc0');star(450,267,15)
+}
 function mark(s,i){
 let {x,y}=s.pts[i],prev=s.pts[i-1]||{x:x+.1,y},b=s.tool
+if(b==='Sweep')return sweep(x,y)
+if(b==='Pearl'){oval(x,y+6,17,15,'#86576266');glow(x,y,30,'#fff9d5ef');oval(x,y,15,15,'#eeccec');oval(x-3,y-3,12,12,'#fff2fb');oval(x-6,y-8,5,4,'white');return}
+if(b==='Starfish'){for(let j=0;j<5;j++){let a=j*tau/5-1.4;line(x,y,x+32*Math.cos(a),y+32*Math.sin(a),'#fa7662',17);for(let k=1;k<4;k++)oval(x+10*k*Math.cos(a),y+10*k*Math.sin(a),2,2,'#ffdab8')}return}
+if(b==='Pebbles'){for(let j of [-1,0,1]){oval(x+j*20,y+j*j*12,14,10,'#826473');oval(x+j*20,y+j*j*12-4,14,10,['#a4d6cd','#caacc9','#fff0ce'][j+1])}return}
+if(b==='Blossom'){for(let j=0;j<5;j++)oval(x+19*Math.cos(j*tau/5),y+19*Math.sin(j*tau/5),15,15,'#fff1f5');oval(x,y,11,11,'#ffc356');return}
+if(b==='Crab'){for(let j of [-1,1]){for(let k of [-1,0,1])line(x,y,x+j*34,y+12*k+7,'#dd4d57',6);oval(x+j*33,y-12,11,13,'#ff6764')}oval(x,y,26,20,'#ff776a');for(let j of [-1,1])oval(x+9*j,y-4,3,5,'#532841');return}
 if(b==='Castle')return castle(x,y)
 if(b==='Shells'){for(let j=-3;j<=3;j++){let a=j*.37;line(x,y,x+30*Math.sin(a),y-30*Math.cos(a),j%2?'#ffa69f':'#fff0dc',12)}return}
 if(b==='Stitch'){if(i||s.start){let p=i?prev:s.start;line(p.x,p.y,x,y,'#ffbaff60',7);line(p.x,p.y,x,y,'#fff2db',2)}
@@ -140,27 +242,61 @@ lastNote=clock;let t=audio.currentTime,o=audio.createOscillator(),v=audio.create
 o.frequency.value=[523,659,784,880,1047,880,784,659][notes++%8]
 v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.045,t+.035);v.gain.exponentialRampToValueAtTime(.0001,t+1.65)
 o.connect(v).connect(audio.destination);o.start();o.stop(t+1.7)}
+function fading(){
+let now=performance.now(),ctx=paper.getContext('2d'),n=art.stars.length
+ctx.drawImage(base,0,0)
+art.stars=art.stars.filter(s=>now-s.pts.at(-1).born<5000)
+for(let s of art.stars)for(let i=0;i<s.pts.length;i++){
+let age=now-s.pts[i].born
+if(age>=5000)continue
+ctx.globalAlpha=Math.min(1,(5000-age)/1400);paint(s,i)
+}
+ctx.globalAlpha=1
+if(n!==art.stars.length)statusText()
+}
 function render(now){
 let dt=clamp((now-last)/1000,0,.06);last=now;clock+=dt
+if(mode==='stars'&&art.stars.length)fading()
+if(mode==='sand'&&scene==='Spinner')spinner(dt)
 g.drawImage(paper,0,0)
+if(mode==='sand'&&scene==='Spinner')bar()
 if(mode==='pond')pond(dt)
 if(mode==='sand')g.drawImage(grain,0,0)
 if(mode==='stars'&&!slow)for(let i=0;i<22;i++)star(i*131%895,25+i*73%492,4+3*Math.sin(clock*1.7+i))
 particles=particles.filter(p=>clock-p.t<1.45)
 for(let p of particles){let t=clock-p.t;g.globalAlpha=1-t/1.45;star(p.x+t*p.vx,p.y+t*p.vy,7-t*4,p.col)}g.globalAlpha=1
+if(mode==="pond"&&tool==="Net"&&netCursor)net(netCursor)
 if(keys&&document.activeElement===c){g.strokeStyle='#fff';g.strokeRect(kx-9,ky-9,18,18)}
 frame=requestAnimationFrame(render)
 }
 function statusText(){
-$('#status').textContent=mode==='pond'?(fish.length-3)+' baby koi ♡ '+(fed===72?'Your pond is full of friends!':(6-fed%6)+' bites until a baby arrives'):mode==='stars'?'✧ Drag to paint with light. Tap for a little sparkle.':'♡ Tap to stamp or drag to draw.'
+$('#status').textContent=mode==='pond'?(notice||[fish.length+' koi',held.length+' held',visitor?'★ Rare visitor! Try the net.':fish.length>=30?'Pond full':fish.filter(f=>f.size>=1).length<2?'Two adults needed to breed':(6-fed)+' adult bites to a baby'].join(' · ')):mode==='stars'?'Your traces fade away in five seconds.':scene==='Spinner'?'The rotating bar levels the sand. Pause it to decorate.':'♡ Tap to stamp or drag to draw.'
 $('#undo').disabled=mode==='pond'?!food.length&&!ripples.length:!art[mode].length
 }
+const drawings={Sunset:art.sand,Lagoon:[],Lavender:[],Spinner:[]}
+function options(){
+let box=$('#options');box.replaceChildren()
+function menu(label,items,active,change){let s=document.createElement('select');s.ariaLabel=label;for(let k of items)s.append(new Option(k,k,false,k===active));s.onchange=()=>change(s.value);box.append(label,s);return s}
+function action(name,fn){let b=document.createElement('button');b.textContent=name;b.onclick=fn;box.append(b);return b}
+if(mode==='pond'){
+menu('Weather',Object.keys(skies),weather,v=>{weather=v;fish.forEach(f=>delete f.goal);background();rebuild();controls();say(hints[v])})
+let color=document.createElement('input');color.type='color';color.ariaLabel='Requested koi color';color.value=pick;color.oninput=()=>pick=color.value;box.append(color)
+action('Request koi',()=>{if(fish.length>=30)return say('Use the net to make room.');fish.push({...baby(0),tone:pick,x:100+r()*700,y:70+r()*400});save();say('Your new koi has arrived!')})
+if(held.length){
+let s=menu('Pool',held.map((f,i)=>(i+1)+' '+(f.rare?'★ ':'')+f.tone),null,()=>{})
+action('Release',()=>{if(fish.length>=30)return say('Pond full.');fish.push({...held.splice(s.selectedIndex,1)[0],x:450,y:270});save();controls();say('Welcome back!')})
+}}
+if(mode==='sand'){
+menu('Scene',Object.keys(beaches),scene,v=>{scene=v;spin=v==='Spinner'&&!slow;art.sand=drawings[v];background();rebuild();controls()})
+if(scene==='Spinner')action(spin?'Pause arm':'Spin arm',()=>{spin=!spin;options()})
+}}
 function controls(){
+options()
 $('#tools').replaceChildren()
 function button(name,on,action){let b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',on);b.onclick=action;$('#tools').append(b)}
-choices[mode].forEach(name=>button(name,name===tool,()=>{tool=selected[mode]=name;controls()}))
+choices[mode].forEach(name=>button(name,name===tool,()=>{tool=selected[mode]=name;pair=null;controls()}))
 if(mode==='stars')button(sound?'♫ Chimes on':'♫ Chimes off',sound,()=>{if(!sound){audio??=new AudioContext();audio.resume();sound=true;lastNote=-1;chime()}else{sound=false;audio.suspend()}controls()})
-$('#hint').textContent=({Feed:'Tap to drop a snack. Every six bites welcomes a baby koi.',Ripples:'Touch the water and the koi will follow.',Castle:'Tap to build a castle. Add shells or rake a moat around it.',Stitch:'Connect the stars to make your own constellation.',Aurora:'Sweep across the sky to leave a ribbon of color.',Stardust:'Scatter tiny stars wherever you touch.'})[tool]||'Choose a tool and trace a pattern in the soft sand.'
+$('#hint').textContent=({Feed:'Feed adults for babies or feed little koi to help them grow.',Net:'Tap a koi to move it to the pool. Catch sparkling visitors before they leave!',Breed:'Tap two different grown koi to hatch a baby in their colors.',Bubbles:'Blow bubbles for the koi to pop.',Toy:'Toss a beach ball for your koi to chase.',Flowers:'Float a blossom to call your koi together.',Ripples:'Touch the water and the koi will follow.',Castle:'Tap to build a castle. Add shells or rake a moat around it.',Stitch:'Connect the stars to make your own constellation.',Aurora:'Sweep across the sky to leave a ribbon of color.',Stardust:'Scatter tiny stars wherever you touch.'})[tool]||'Choose a tool and trace a pattern in the soft sand.'
 }
 function setup(){
 drag=false;stroke=null;particles=[];mode=Object.hasOwn(choices,location.hash.slice(1))?location.hash.slice(1):'pond';tool=selected[mode]
@@ -172,27 +308,29 @@ controls();background();rebuild()
 }
 function add(p,first){
 if(mode==='pond'){
-if(tool==='Feed'&&food.length<30)food.push(p)
-ripples.push({...p,t:clock});ripples=ripples.slice(-10);statusText();return}
+tapPond(p);return}
 let list=art[mode]
 if(first){stroke={tool,pts:[],start:tool==='Stitch'&&list.at(-1)?.tool==='Stitch'?list.at(-1).pts.at(-1):null};list.push(stroke)}
-if(!stroke)return
+if(!stroke)return;if(!list.includes(stroke)){stroke={tool,pts:[]};list.push(stroke)}
 let prev=stroke.pts.at(-1)
-if(prev&&dist(p,prev)<(tool==='Stitch'?55:tool==='Shells'?50:6))return
+if(prev&&dist(p,prev)<(tool==='Stitch'?55:['Shells','Pearl','Crab','Pebbles','Starfish','Blossom'].includes(tool)?75:6))return
 let steps=prev&&['Smooth','Aurora','Stardust'].includes(tool)?Math.ceil(dist(p,prev)/8):1
-for(let j=1;j<=steps;j++){stroke.pts.push(j===steps?p:{x:prev.x+(p.x-prev.x)*j/steps,y:prev.y+(p.y-prev.y)*j/steps});paint(stroke,stroke.pts.length-1)}
+for(let j=1;j<=steps;j++){stroke.pts.push(j===steps?p:{x:prev.x+(p.x-prev.x)*j/steps,y:prev.y+(p.y-prev.y)*j/steps});stroke.pts.at(-1).born=performance.now();paint(stroke,stroke.pts.length-1)}
 if(mode==='stars'){burst(p.x,p.y,first?22:4,'#fff5ca');chime()}
 if(first)statusText()
 }
+let netCursor=null
+function net(p){g.save();g.translate(p.x,p.y);line(22,22,78,78,'#90436b',12);line(22,22,78,78,'#ffc0d9',7);oval(0,0,36,36,'#ffeffa44');g.strokeStyle='#fff';g.lineWidth=4;g.stroke();g.clip();for(let i=-60;i<=60;i+=12){line(i,-40,i+30,40,'#ffffff99',1.6);line(-40,i,40,i-30,'#fff9',1.6)}g.restore()}
+c.onpointerleave=()=>netCursor=null
 let keys=false,kx=450,ky=270
 function point(e){let b=c.getBoundingClientRect();return {x:clamp((e.clientX-b.left)*900/b.width,0,900),y:clamp((e.clientY-b.top)*540/b.height,0,540)}}
-c.onpointerdown=e=>{if(!e.isPrimary)return;keys=false;c.setPointerCapture(e.pointerId);drag=tool!=='Castle'&&tool!=='Feed';add(point(e),true)}
-c.onpointermove=e=>{if(drag&&e.isPrimary)add(point(e),false)}
+c.onpointerdown=e=>{if(!e.isPrimary)return;keys=false;netCursor=point(e);c.setPointerCapture(e.pointerId);drag=tool!=='Castle'&&(mode!=='pond'||tool==='Ripples');add(point(e),true)}
+c.onpointermove=e=>{netCursor=point(e);if(drag&&e.isPrimary)add(point(e),false)}
 c.onlostpointercapture=c.onpointercancel=()=>drag=false
 c.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key))return;e.preventDefault();keys=true
 kx=clamp(kx+20*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),10,890);ky=clamp(ky+20*((e.key==='ArrowDown')-(e.key==='ArrowUp')),10,530)
 if(e.key===' '||e.key==='Enter')add({x:kx,y:ky},true)}
-$('#undo').onclick=()=>{if(mode==='pond'){food=[];ripples=[]}else art[mode].pop();rebuild()}
-$('#reset').onclick=()=>{if(mode==='pond'){if(!confirm('Return to three koi and clear saved feeding progress?'))return;food=[];ripples=[];fed=0;family();save()}else art[mode]=[];particles=[];rebuild()}
+$('#undo').onclick=()=>{if(mode==='pond'){food=[];ripples=[]}else{if(mode==='sand'&&spin){spin=false;options()}art[mode].pop()}rebuild()}
+$('#reset').onclick=()=>{if(mode==='pond'){if(!confirm('Reset to three koi? This removes all saved and caught koi, including those in the holding pool.'))return;food=[];ripples=[];fed=0;held=[];pair=null;visitor=null;notice='';family();save();controls()}else art[mode].length=0;particles=[];rebuild()}
 onhashchange=setup;setup();frame=requestAnimationFrame(render)
 </script></html>
