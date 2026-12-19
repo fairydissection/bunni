@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 345" role="img" aria-label="bunni">
+<defs>
+<linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ff9eca"/><stop offset="1" stop-color="#ff4899"/></linearGradient>
+<g id="letters" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M40 200V272a34 34 0 1 0 0-1 M148 238v36a32 32 0 0 0 64 0v-36 M254 306v-68 32a32 32 0 0 1 64 0v36 M360 306v-68 32a32 32 0 0 1 64 0v36 M470 238v68" />
+</g></defs>
+<g stroke="#823d58" stroke-width="5" fill="#fffdfa">
+<path d="M202 213C155 193 179 122 219 108C163 4 241 -32 261 98Q280 94 300 98C323 -36 397 9 341 109C390 131 397 199 354 213Z"/>
+<path stroke="#ffb4cf" stroke-width="16" stroke-linecap="round" d="M236 91l-14 -47M323 91l15 -47"/>
+<g fill="#653244" stroke="none"><ellipse cx="240" cy="151" rx="7" ry="10"/><ellipse cx="320" cy="151" rx="7" ry="10"/></g>
+<path fill="none" stroke-linecap="round" d="M268 163q4 11 12 1q8 10 12 -1"/>
+<g fill="#ffb6cd" stroke="none"><ellipse cx="218" cy="169" rx="15" ry="9"/><ellipse cx="342" cy="169" rx="15" ry="9"/></g></g>
+<g transform="translate(25)">
+<use href="#letters" stroke="white" stroke-width="68"/><use href="#letters" stroke="#de397b" stroke-width="50"/><use href="#letters" stroke="url(#pink)" stroke-width="46" transform="translate(0 -3)"/>
+<path d="M470 215C407 180 456 149 470 174C491 149 529 186 470 215" fill="#ff5499" stroke="white" stroke-width="8"/>
+<path d="M32 196v14M140 234v10M246 234v8M352 234v8M462 234v8" stroke="white" opacity=".7" stroke-width="7" stroke-linecap="round"/></g>
+<g fill="#fffdfa" stroke="#823d58" stroke-width="4"><ellipse cx="206" cy="210" rx="23" ry="17"/><ellipse cx="354" cy="210" rx="23" ry="17"/></g>
+</svg>

@@ -1,48 +1,62 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>bunni</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>fairy.dissection ♡ portfolio</title>
 <style>
-body{margin:0;background:radial-gradient(ellipse,#fff3f8,#ffcae1);color:#94335d;font: bold 17px ui-rounded,'Arial Rounded MT Bold',sans-serif}
-main{height:100svh;min-height:440px;position:relative;overflow:hidden;display:grid;place-items:center}
-section{text-align:center;z-index:1;pointer-events:none}
-svg{width:min(82vw,83vh,660px);display:block;overflow:visible;filter:drop-shadow(0 8px 0 #ee86af55)}
-p{margin:22px 0}
-output,button{border:2px solid white;border-radius:50px;background:#fff8fbba;color:inherit;font:inherit;padding:11px 21px;box-shadow:0 4px 10px #da508522}
-output{position:absolute;top:24px;left:5%;z-index:3}
-button{cursor:pointer;pointer-events:auto}
-#reset{position:absolute;right:5%;top:24px;z-index:3;font-size:22px;padding:7px 13px}
-.b{position:absolute;aspect-ratio:1;padding:0;background:radial-gradient(ellipse 13% 7% at 28% 21%,white 50%,transparent 90%),radial-gradient(circle at 39% 34%,#fff7,#ffa3cf55 47%,#ff87c1 74%,white 87%);box-shadow:inset -5px -6px 10px #fff9,inset 4px 3px 10px white,0 10px 18px #ef5a962b;animation:float 4s ease-in-out infinite alternate}
-.b:hover{scale:1.09}
-i{position:absolute;font-style:normal;color:white;pointer-events:none}
-@keyframes float{to{translate:0 -15px}}
-@media(prefers-reduced-motion:reduce){.b{animation:none}}
+*{box-sizing:border-box}
+body{margin:0;background-color:#ffeaf5;background-image:linear-gradient(90deg,#ffadd339 50%,transparent 50%),linear-gradient(#ffadd339 50%,transparent 50%);background-size:32px 32px;font:16px/1.5 Verdana,sans-serif;color:#663552}
+main{max-width:980px;margin:34px auto;background:#fff8fd;border:2px solid #ca6397;border-radius:16px;box-shadow:0 0 0 5px white,0 9px 0 5px #db75a449;overflow:hidden}
+header{text-align:center;background:radial-gradient(ellipse at bottom,#fff9fc,transparent 75%),radial-gradient(white 1.4px,transparent 1.6px) 0 0/18px 18px,#ffb8d9;padding:24px 0}
+h1{margin:0;color:#e64890;font:bold italic clamp(31px,7vw,84px)/1.2 Georgia;letter-spacing:-.055em;-webkit-text-stroke:5px white;paint-order:stroke fill;filter:drop-shadow(0 4px #ba5a91)}
+h1:before,h1:after{content:'✧';font:normal .57em Georgia;vertical-align:middle;margin:0 .32em;color:#ac72dd}
+nav,h2{background:linear-gradient(#fff3fb,#ffdaed 48%,#ffc5e1 50%,#ffd9ee);font-weight:bold;color:#903561}
+nav{display:flex;justify-content:center;gap:5%;padding:9px;border-block:1px solid #de8eb5;font-size:14px}
+a{color:#9f3169;text-underline-offset:3px}nav a{text-decoration:none}a:hover{text-decoration:underline;color:#642378}
+.grid{display:grid;grid-template-columns:29% 1fr;gap:20px;padding:22px}
+article{border:1px solid #d47ca8;border-radius:10px;background:white;overflow:hidden;box-shadow:0 3px #f8dfee}
+h2{font-size:16px;margin:0;border-bottom:1px solid #de8eb5;padding:7px 14px}
+h2:after{content:'♡';float:right}
+.pad{padding:16px}
+img{display:block;width:100%;border-radius:6px}
+strong{display:block;color:#ac3571;margin-top:9px;font-size:18px}
+p{margin:6px 0}
+section,aside{display:flex;flex-direction:column;gap:17px}
+h3{margin:0;color:#bb397b;font:bold italic 29px Georgia}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.thumb{height:155px;background:radial-gradient(white,#ffcde8);display:grid;place-items:center;border-radius:8px;border:1px solid #f3b2d4;overflow:hidden}
+.thumb img{height:135px;object-fit:contain}
+.btn{display:block;text-align:center;border-radius:20px;padding:7px 14px;border:1px solid #bd4383;color:#812255;background:linear-gradient(#fff3fb,#ffacd4);font:bold 15px Verdana,sans-serif;text-decoration:none;margin-top:12px;box-shadow:0 2px #e885b4;cursor:pointer;width:100%}
+.btn:hover{filter:brightness(1.05)}
+small{font-size:14px}
+footer{text-align:center;padding:0 0 15px;color:#a24c79;font-size:14px}
+#garden{background:linear-gradient(#bdaeff,#ffe5fa 76%,#a9dcac 76%);cursor:crosshair;display:block;width:100%;image-rendering:pixelated;height:155px;border-radius:8px}
+@media(max-width:1010px){main{margin:18px 12px}}
+@media(max-width:720px){.grid{grid-template-columns:1fr;padding:12px;gap:14px}aside .pad img{float:left;width:34%;margin-right:12px}aside .pad{padding:10px}strong{font-size:16px}aside{gap:12px}nav{gap:4%}.cards{grid-template-columns:1fr}aside .btn{clear:both}h3{font-size:25px}}
 </style>
-<main><output>♡ 0 pops</output><button id=reset aria-label="Reset pops">↻</button>
+<main>
+<header><h1>fairy.dissection</h1></header>
+<nav><a href="#about">about me</a><a href="#work">projects</a><a href="bubbles.html">play bunni</a><a href="https://github.com/fairydissection">GitHub</a></nav>
+<div class="grid"><aside>
+<article><h2>my profile</h2><div class="pad"><img src="fairy.svg" alt="White bunny with fairy wings and a star hair clip"><strong>fairy.dissection</strong><small>♡ mood · dreamy</small><a class="btn" href="bubbles.html">▶ Play bunni</a></div></article>
+<article><h2>♫ music box</h2><div class="pad"><small>✧ sugar plum lullaby</small><button class="btn" id="music">▶ Play music</button></div></article>
+</aside>
 <section>
-<svg viewBox="0 0 560 345" role=img aria-label="bunni">
-<defs>
-<linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ff9eca"/><stop offset="1" stop-color="#ff4899"/></linearGradient>
-<g id="letters" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<path d="M40 200V272a34 34 0 1 0 0-1 M148 238v36a32 32 0 0 0 64 0v-36 M254 306v-68 32a32 32 0 0 1 64 0v36 M360 306v-68 32a32 32 0 0 1 64 0v36 M470 238v68" />
-</g></defs>
-<g stroke="#823d58" stroke-width="5" fill="#fffdfa">
-<path d="M202 213C155 193 179 122 219 108C163 4 241 -32 261 98Q280 94 300 98C323 -36 397 9 341 109C390 131 397 199 354 213Z"/>
-<path stroke="#ffb4cf" stroke-width="16" stroke-linecap="round" d="M236 91l-14 -47M323 91l15 -47"/>
-<g fill="#653244" stroke="none"><ellipse cx="240" cy="151" rx="7" ry="10"/><ellipse cx="320" cy="151" rx="7" ry="10"/></g>
-<path fill="none" stroke-linecap="round" d="M268 163q4 11 12 1q8 10 12 -1"/>
-<g fill="#ffb6cd" stroke="none"><ellipse cx="218" cy="169" rx="15" ry="9"/><ellipse cx="342" cy="169" rx="15" ry="9"/></g></g>
-<g transform="translate(25)">
-<use href="#letters" stroke="white" stroke-width="68"/><use href="#letters" stroke="#de397b" stroke-width="50"/><use href="#letters" stroke="url(#pink)" stroke-width="46" transform="translate(0 -3)"/>
-<path d="M470 215C407 180 456 149 470 174C491 149 529 186 470 215" fill="#ff5499" stroke="white" stroke-width="8"/>
-<path d="M32 196v14M140 234v10M246 234v8M352 234v8M462 234v8" stroke="white" opacity=".7" stroke-width="7" stroke-linecap="round"/></g>
-<g fill="#fffdfa" stroke="#823d58" stroke-width="4"><ellipse cx="206" cy="210" rx="23" ry="17"/><ellipse cx="354" cy="210" rx="23" ry="17"/></g>
-</svg>
-<p>Tap the bubbles to pop them!</p></section></main>
+<article id="about"><h2>♡ about me</h2><div class="pad"><h3>welcome to my little corner!</h3><p>hi, i’m fairy.dissection ♡ i make playful little things for the web. pop a few bubbles, plant some pixel flowers, or turn on the music box and stay a while.</p></div></article>
+<article id="work"><h2>✧ my projects</h2><div class="pad cards">
+<div><a class="thumb" href="bubbles.html"><img src="logo.svg" alt="Play bunni"></a><strong>bunni</strong><small>A bubble-popping mini game.</small><a class="btn" href="bubbles.html">▶ Play game</a></div>
+<div><canvas width="130" height="78" id="garden" aria-label="A pixel flower garden"></canvas><strong>pixel garden</strong><small>Tap the garden to plant flowers.</small><button class="btn" id="plant">✿ Plant a flower</button></div>
+</div></article>
+</section></div>
+<footer>♡ made by fairy.dissection ♡</footer></main>
 <script>
-const m=document.querySelector('main'),o=document.querySelector('output');let n=0
-function count(v){n=v;o.textContent='♡ '+v+' pop'+(v===1?'':'s')}
-reset.onclick=()=>count(0)
-for(let j=0;j<26;j++){let star=document.createElement('i');star.textContent='✦';star.style.cssText='left:'+Math.random()*98+'%;top:'+Math.random()*96+'%;font-size:'+(12+Math.random()*27)+'px';m.append(star)}
-for(let [x,y,d] of [[11,26,14],[24,15,6],[4,58,8],[16,81,11],[34,92,5],[70,87,9],[92,74,17],[86,37,8],[75,20,12],[53,9,5],[97,50,5]]){
-let b=document.createElement('button');b.className='b';b.ariaLabel='Pop bubble';b.style.cssText='left:'+x+'%;top:'+y+'%;width:clamp(38px,'+d+'vmin,185px);transform:translate(-50%,-50%);animation-delay:-'+Math.random()*4+'s';m.append(b)
-b.onclick=()=>{if(b.disabled)return;b.disabled=true;count(n+1);b.animate([{scale:1},{scale:1.35,opacity:0},{scale:0,opacity:0,offset:.72},{scale:1}],650).finished.then(()=>b.disabled=false)}
-}
+const c=document.querySelector('#garden'),ctx=c.getContext('2d')
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+for(let i=0;i<15;i++){let x=i*19%129,y=i*31%39;rect(x,y,5,1,'white');rect(x+2,y-2,1,5,'white')}
+function flower(x,y){let h=Math.floor(Math.random()*17+10);rect(x,y,2,h,'#49875b');rect(x-4,y+8,5,3,'#49875b');rect(x+2,y+6,4,3,'#49875b');let color=['#ff75b7','#fff','#ac75eb'][Math.floor(Math.random()*3)];for(let [a,b] of [[-2,-6],[-6,-2],[2,-2],[-2,2]])rect(x+a,y+b,5,5,color);rect(x-1,y-1,3,3,'#ffcb27')}
+function add(x){let y=35+Math.floor(Math.random()*20);flower(x,y);rect(x,y+10,2,Math.max(0,65-y),'#49875b')}
+for(let i=10;i<125;i+=15)add(i)
+c.onclick=e=>add(Math.floor(e.offsetX*130/c.clientWidth))
+document.querySelector('#plant').onclick=()=>add(7+Math.floor(Math.random()*116))
+let audio,timer,k=0;const music=document.querySelector('#music')
+music.onclick=()=>{if(timer){clearInterval(timer);timer=null;audio.close();music.textContent='▶ Play music';return}
+audio=new AudioContext();music.textContent='■ Stop music'
+function note(){let t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.frequency.value=[523,659,784,988,880,784,659,587,440,523,659,784,698,659,587,392][k++%16];g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(g).connect(audio.destination);o.start();o.stop(t+1.5)}
+note();timer=setInterval(note,410)}
 </script></html>
