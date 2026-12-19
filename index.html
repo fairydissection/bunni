@@ -29,10 +29,11 @@ footer{text-align:center;padding:0 0 15px;color:#a24c79;font-size:14px}
 #garden{background:linear-gradient(#bdaeff,#ffe5fa 76%,#a9dcac 76%);cursor:crosshair;display:block;width:100%;image-rendering:pixelated;height:155px;border-radius:8px}
 @media(max-width:1010px){main{margin:18px 12px}}
 @media(max-width:720px){.grid{grid-template-columns:1fr;padding:12px;gap:14px}aside .pad img{float:left;width:34%;margin-right:12px}aside .pad{padding:10px}strong{font-size:16px}aside{gap:12px}nav{gap:4%}.cards{grid-template-columns:1fr}aside .btn{clear:both}h3{font-size:25px}}
+.quiet{display:flex;gap:8px;padding:12px}.quiet a{flex:1;text-align:center;border:1px solid #ebaecc;background:linear-gradient(#cff5ef,#ffeffa);border-radius:9px;padding:8px 0;font-size:14px;font-weight:bold;text-decoration:none}.quiet a:nth-child(2){background:linear-gradient(#ffe2c7,#fff1f8)}.quiet a:last-child{background:linear-gradient(#d9c4ff,#fff1ff)}.quiet b{display:block;font-size:32px}.quiet a:hover{box-shadow:0 2px 0 #de8eb5;transform:translateY(-2px)}nav{flex-wrap:wrap}
 </style>
 <main>
 <header><h1>fairy.dissection</h1></header>
-<nav><a href="#about">about me</a><a href="#work">projects</a><a href="bubbles.html">play bunni</a><a href="https://github.com/fairydissection">GitHub</a></nav>
+<nav><a href="#about">about me</a><a href="#work">projects</a><a href="#zen">zen games</a><a href="https://github.com/fairydissection">GitHub</a></nav>
 <div class="grid"><aside>
 <article><h2>my profile</h2><div class="pad"><img src="fairy.svg" alt="White bunny with fairy wings and a star hair clip"><strong>fairy.dissection</strong><small>♡ mood · dreamy</small><a class="btn" href="bubbles.html">▶ Play bunni</a></div></article>
 <article><h2>♫ music box</h2><div class="pad"><small>✧ sugar plum lullaby</small><button class="btn" id="music">▶ Play music</button></div></article>
@@ -43,6 +44,7 @@ footer{text-align:center;padding:0 0 15px;color:#a24c79;font-size:14px}
 <div><a class="thumb" href="bubbles.html"><img src="logo.svg" alt="Play bunni"></a><strong>bunni</strong><small>A bubble-popping mini game.</small><a class="btn" href="bubbles.html">▶ Play game</a></div>
 <div><canvas width="130" height="78" id="garden" aria-label="A pixel flower garden"></canvas><strong>pixel garden</strong><small>Tap the garden to plant flowers.</small><button class="btn" id="plant">✿ Plant a flower</button></div>
 </div></article>
+<article id="zen"><h2>☾ zen mini games</h2><div class="quiet"><a href="zen.html#pond"><b>🪷</b>lily pond</a><a href="zen.html#sand"><b>🐚</b>soft sand</a><a href="zen.html#stars"><b>🌙</b>star stitch</a></div></article>
 </section></div>
 <footer>♡ made by fairy.dissection ♡</footer></main>
 <script>

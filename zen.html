@@ -1,0 +1,74 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>zen games ♡ fairy.dissection</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(90deg,#ffadd339 50%,transparent 50%),linear-gradient(#ffadd339 50%,transparent 50%),#ffeaf5;background-size:32px 32px;color:#703557;font:16px/1.5 Verdana,sans-serif;text-align:center}
+main{width:min(94%,820px);margin:4vh auto;background:#fff8fd;border:2px solid #ca6397;border-radius:16px;box-shadow:0 0 0 5px white,0 9px 0 5px #db75a449;overflow:hidden;padding-bottom:18px}
+header{background:radial-gradient(white 1.4px,transparent 1.6px) 0 0/18px 18px,#ffc7e3;padding:10px 12px 20px;text-align:left}
+h1{margin:0;text-align:center;color:#d93580;font:italic bold clamp(30px,6vw,55px) Georgia;letter-spacing:-.04em;-webkit-text-stroke:4px white;paint-order:stroke fill;filter:drop-shadow(0 3px #b6689d)}
+a,button{color:#84265c;font:bold 14px Verdana,sans-serif;cursor:pointer}
+nav{display:flex;border-block:1px solid #cf77ac}
+nav a,button{background:linear-gradient(#fff,#ffdaef 49%,#ffc5e1 50%,#ffe1f3);padding:12px 2px;text-decoration:none;flex:1}
+nav a[aria-current]{background:#984076;color:white}
+button{border:1px solid #cf77ac;padding:9px 20px;border-radius:30px;box-shadow:0 2px #e885b4}
+canvas{display:block;margin:0 auto 16px;border-radius:16px;width:94%;touch-action:none;cursor:crosshair;box-shadow:0 0 0 2px #eeb4d6}
+p{padding:0 12px}button:hover,nav a:hover{filter:brightness(.95)}
+</style>
+<main><header><a href="./#zen">♡ back home</a><h1>✧ quiet corner ✧</h1></header>
+<nav><a href="#pond">lily pond</a><a href="#sand">soft sand</a><a href="#stars">star stitch</a></nav>
+<p id="hint"></p><canvas width="900" height="540" tabindex="0" aria-describedby="hint"></canvas>
+<button id="undo">♡ Undo</button> <button id="reset">↻ Start fresh</button>
+</main>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),pi=Math.PI,r=Math.random
+const hints={pond:'Tap the water to call the little koi over.',sand:'Drag a finger or mouse to rake patterns in the sand.',stars:'Tap the sky to stitch stars into a constellation.'}
+const book={pond:[],stars:[],sand:[]},fish=[[260,220,0],[500,380,3],[680,170,2]],slow=matchMedia('(prefers-reduced-motion: reduce)').matches
+let mode,items,drag=false,bg,frame
+function oval(x,y,w,h,col,a=0){g.beginPath();g.ellipse(x,y,w,h,a,0,2*pi);g.fillStyle=col;g.fill()}
+function path(points,col,w){g.beginPath();for(let p of points)g.lineTo(p[0],p[1]);g.strokeStyle=col;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.stroke()}
+function star(x,y,size){g.save();g.translate(x,y);g.fillStyle='#fff6be';g.shadowColor='#ffdc84';g.shadowBlur=16;g.beginPath();for(let j=0;j<8;j++){let a=j*pi/4,d=j%2?size*.32:size;g.lineTo(d*Math.cos(a),d*Math.sin(a))}g.fill();g.restore()}
+function setup(){
+cancelAnimationFrame(frame);drag=false;mode=Object.hasOwn(book,location.hash.slice(1))?location.hash.slice(1):'pond';items=book[mode]
+document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+mode))
+$('#hint').textContent=hints[mode];c.ariaLabel=hints[mode]+' Use arrow keys and space to play.'
+let grad=g.createLinearGradient(0,0,0,540),colors={pond:['#69c8ce','#d1f9df'],sand:['#ffd6bb','#ffebcf'],stars:['#392d71','#9869ae']}[mode]
+colors.forEach((v,i)=>grad.addColorStop(i,v));g.fillStyle=grad;g.fillRect(0,0,900,540)
+if(mode==='sand'){for(let i=0;i<18000;i++)oval(r()*900,r()*540,1,1,i%2?'#ffffff68':'#bb7c5c33')}
+if(mode==='stars'){for(let i=0;i<180;i++)oval(r()*900,r()*540,r()*2,1.6,'#ffffff99');for(let i=0;i<12;i++)star(r()*900,r()*540,6+r()*5)}
+if(mode==='pond'){for(let i=0;i<50;i++)oval(r()*900,r()*540,r()*60,4,'#ffffff35')}
+bg=document.createElement('canvas');bg.width=900;bg.height=540;bg.getContext('2d').drawImage(c,0,0);render()
+}
+function render(){
+g.drawImage(bg,0,0);$('#undo').disabled=!items.length
+if(mode==='stars'){path(items,'#fff3cbac',3);for(let [x,y] of items)star(x,y,18)}
+if(mode==='sand'){
+for(let line of items)for(let d=-24;d<=24;d+=12){
+for(let [offset,col] of [[3,'#fff7da'],[0,'#da9e80']]){
+let pts=line.map(([x,y])=>[x+d,y+d*.65+offset]);path(pts,col,4);oval(...pts[0],2,2,col)}}
+for(let [x,y] of [[70,70],[823,467],[774,492]]){oval(x,y+6,35,22,'#b08277',-.3);oval(x,y,35,22,'#dbb5ad',-.3);oval(x-9,y-8,14,5,'#ffe8dd',-.3)}}
+if(mode==='pond'){
+let t=performance.now()/1000
+for(let [x,y,birth] of items.slice(-8)){let age=t-birth;if(age<2&&!slow){g.strokeStyle='rgba(255,255,255,'+(1-age/2)+')';g.lineWidth=3;g.beginPath();g.ellipse(x,y,age*90,age*60,0,0,7);g.stroke()}}
+fish.forEach((f,i)=>{
+let [x,y]=items.at(-1)||[440,270],a=(slow?0:t*.48)+i*2.1,dist=items.length?64:180
+let dx=Math.min(840,Math.max(60,x+dist*Math.cos(a)))-f[0],dy=Math.min(490,Math.max(50,y+dist*.75*Math.sin(a)))-f[1]
+if(slow&&!items.length)f.splice(0,3,...[[260,220,0],[500,380,3],[680,170,2]][i]);if(!slow||items.length){f[2]=Math.atan2(dy,dx);f[0]+=dx*(slow?1:.019);f[1]+=dy*(slow?1:.019)}
+g.save();g.translate(f[0],f[1]);g.rotate(f[2]);let tone=['#ff815a','#ffaf44','#fa7999'][i]
+for(let j of [-1,1]){oval(-36,6*j,16,7,tone,-j*.5);oval(0,j*15,13,6,'#fff8e5',j*.6)}
+oval(0,0,32,16,'#fff8ef');oval(13,0,10,13,tone);oval(-13,4,9,9,tone);for(let j of [-1,1])oval(22,j*7,2.5,2.5,'#513142');g.restore()})
+for(let [x,y] of [[75,80],[158,40],[825,456],[745,506],[865,119]]){
+oval(x,y,64,47,'#62b299');oval(x,y-5,64,47,'#89d7a5');for(let j=0;j<8;j++){let a=j*pi/4;oval(x+17*Math.cos(a),y+14*Math.sin(a),20,10,j%2?'#ffaad1':'#ffebf3',a)}oval(x,y,10,9,'#ffe28f')}
+if(!slow)frame=requestAnimationFrame(render)}
+if(document.activeElement===c&&keys){g.strokeStyle='white';g.lineWidth=3;g.strokeRect(kx-9,ky-9,18,18)}
+}
+let keys=false,kx=450,ky=270
+function draw(){cancelAnimationFrame(frame);render()}
+function add(x,y){items.push(mode==='sand'?[[x,y]]:[x,y,performance.now()/1000]);draw()}
+function point(e){let b=c.getBoundingClientRect();return [(e.clientX-b.left)*900/b.width,(e.clientY-b.top)*540/b.height]}
+c.onpointerdown=e=>{keys=false;c.setPointerCapture(e.pointerId);drag=mode==='sand';add(...point(e))}
+c.onpointermove=e=>{if(drag&&items.length){items.at(-1).push(point(e));draw()}}
+c.onlostpointercapture=c.onpointercancel=()=>drag=false
+c.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key))return;e.preventDefault();keys=true
+if(e.key===' '||e.key==='Enter'){add(kx,ky);return}
+kx=Math.max(10,Math.min(890,kx+20*((e.key==='ArrowRight')-(e.key==='ArrowLeft'))));ky=Math.max(10,Math.min(530,ky+20*((e.key==='ArrowDown')-(e.key==='ArrowUp'))));if(mode==='sand'&&items.length)items.at(-1).push([kx,ky]);draw()}
+$('#undo').onclick=()=>{items.pop();draw()};$('#reset').onclick=()=>{items.length=0;draw()};onhashchange=setup;setup()
+</script></html>
