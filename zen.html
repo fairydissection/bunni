@@ -16,7 +16,7 @@ p{padding:0 12px}button:hover,nav a:hover{filter:brightness(.95)}
 #options{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:12px 8px 0;font-size:14px}select,input{font:inherit;color:#803361;background:white;border:1px solid #da82b1;border-radius:9px;padding:6px}input{height:34px;width:46px;padding:2px}#options button{padding:7px 11px}#tools{margin:8px}#options:empty{display:none}#hint{min-height:22px}#status{padding:0 10px}
 </style>
 <main><header><a href="./#zen">♡ back home</a><h1>✧ quiet corner ✧</h1></header>
-<nav><a href="#pond">lily pond</a><a href="#sand">soft sand</a><a href="#stars">star stitch</a></nav>
+<nav><a href="#pond">lily pond</a><a href="#garden">firefly garden</a><a href="#stars">star stitch</a></nav>
 <div id="options"></div><div id="tools"></div><p id="hint"></p><canvas width="900" height="540" tabindex="0" aria-describedby="hint"></canvas>
 <output id="status"></output><button id="undo">♡ Undo</button> <button id="reset">↻ Start fresh</button>
 </main>
@@ -24,18 +24,16 @@ p{padding:0 12px}button:hover,nav a:hover{filter:brightness(.95)}
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),pi=Math.PI,r=Math.random
 const slow=matchMedia('(prefers-reduced-motion: reduce)').matches, tau=pi*2
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
-const choices={pond:['Feed','Bubbles','Flowers','Toy','Ripples','Net','Breed'],sand:['Rake','Finger','Dunes','Smooth','Castle','Shells','Starfish','Pebbles','Blossom','Crab','Pearl'],stars:['Stitch','Stardust','Aurora']}
-const selected={pond:'Feed',sand:'Rake',stars:'Stitch'}, art={sand:[],stars:[]}
+const choices={pond:['Feed','Bubbles','Flowers','Toy','Ripples','Net','Breed'],garden:[],stars:['Stitch','Stardust','Aurora']}
+const selected={pond:'Feed',garden:'Catch',stars:'Stitch'}, art={stars:[]}
 let mode,tool,stroke,drag,clock=0,last=0,frame,audio,sound=false,notes=0,lastNote=-1,particles=[],ripples=[],food=[],fed=0
 const fish=[],colors=['#fb704c','#ffb834','#fe79aa','#a291eb','#72cee7']
 function baby(i){return {x:250+i%4*117,y:170+i%3*89,a:i*2,tone:colors[i%5],size:i<3?1:.53}}
 try{fed=clamp(parseInt(localStorage.getItem('bunni.koi'))||0,0,72)}catch{}
 function family(){fish.length=0;for(let i=0;i<3+Math.floor(fed/6);i++)fish.push(baby(i))}
 family()
-
-let held=[],visitor=null,wait=5,pair=null,weather='Sunny',pick='#fa78b7',scene='Sunset',spin=false,arm=0,notice='',until=0
+let held=[],visitor=null,wait=5,pair=null,weather='Sunny',pick='#fa78b7',notice='',until=0
 const skies={Sunny:['#2f9fb4','#a8efd1'],Rain:['#315879','#67aaba'],Snow:['#80aac7','#d1effd'],Night:['#14214e','#335682']}
-const beaches={Sunset:['#ffdcae','#f3a688'],Lagoon:['#fff1bc','#edc492'],Lavender:['#ebd9ff','#bda4de'],Spinner:['#ffdfbc','#edac97']}
 const hints={Sunny:'The koi explore on their own.',Rain:'The koi chase raindrops.',Snow:'The koi gather for warmth.',Night:'Sleepy koi drift under the stars.'}
 function say(t){notice=t;until=clock+4;statusText()}
 function save(){try{localStorage.setItem('bunni.pond2',JSON.stringify({fish,held,fed}))}catch{}}
@@ -88,7 +86,7 @@ if(kind==='Flowers'){for(let i=0;i<6;i++)oval(x+13*Math.cos(i*tau/6),y+13*Math.s
 if(kind==='Toy'){oval(x,y,21,21,'#ff79aa');oval(x,y,15,21,'#fff3cc');oval(x,y,7,21,'#97abff');oval(x-7,y-9,5,4,'white')}
 }
 function layer(){let b=document.createElement('canvas');b.width=900;b.height=540;return b}
-let base=layer(),paper=layer(),grain=layer(),pen=g
+let base=layer(),paper=layer(),pen=g
 function oval(x,y,w,h,col,a=0){pen.beginPath();pen.ellipse(x,y,w,h,a,0,tau);pen.fillStyle=col;pen.fill()}
 function line(x,y,X,Y,col,w){pen.beginPath();pen.moveTo(x,y);pen.lineTo(X,Y);pen.strokeStyle=col;pen.lineWidth=w;pen.lineCap='round';pen.stroke()}
 function glow(x,y,s,col){let f=pen.createRadialGradient(x,y,0,x,y,s);f.addColorStop(0,col);f.addColorStop(1,col.slice(0,7)+'00');oval(x,y,s,s,f)}
@@ -96,7 +94,7 @@ function star(x,y,s,col='#fff8c5'){pen.beginPath();for(let j=0;j<8;j++){let a=j*
 function background(){
 pen=base.getContext('2d')
 let f=pen.createLinearGradient(0,0,80,540)
-;({pond:skies[weather],sand:beaches[scene],stars:['#231e54','#875798']}[mode]).forEach((v,i)=>f.addColorStop(i,v))
+;({pond:skies[weather],garden:['#252457','#ee9bbc'],stars:['#231e54','#875798']}[mode]).forEach((v,i)=>f.addColorStop(i,v))
 pen.fillStyle=f;pen.fillRect(0,0,900,540)
 if(mode==='pond'){
 for(let i=0;i<110;i++)oval(r()*900,r()*540,r()*60,1+r()*3,'#eaffff26')
@@ -108,35 +106,56 @@ for(let i=0;i<340;i++)oval(r()*900,r()*540,r()*1.6,1.2,'#fff9')
 for(let i=0;i<14;i++)star(r()*900,r()*540,4+r()*5)
 glow(775,86,85,'#ffedac77');pen.beginPath();pen.arc(775,86,40,-1.3,2.15);pen.quadraticCurveTo(798,95,786,47);pen.fillStyle='#fff7c4';pen.fill()
 }
-if(mode==='sand'){
-if(scene==='Lagoon'||scene==='Lavender'){
-for(let x=0;x<900;x++){
-let h=57+15*Math.sin(x/70)+8*Math.cos(x/35)
-line(x,0,x,h+6,'#fff6e7',2);line(x,0,x,h,scene==='Lagoon'?'#7fdcd6':'#9998d6',2)
-}
-for(let i=0;i<38;i++)oval(r()*900,r()*34,12,1.5,'#ffffff66')
-}
-for(let i=0;i<22;i++)glow(r()*900,r()*540,180,'#fff1ce33')
-pen=grain.getContext('2d');pen.clearRect(0,0,900,540)
-let im=pen.createImageData(900,540)
-for(let i=0;i<im.data.length;i+=4){let v=r()<.5?255:50;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=r()*42}
-pen.putImageData(im,0,0)
-}
+if(mode==='garden')meadow()
 pen=g
 }
-function koi(f,i,dt){
-
-if(!f.goal||dist(f,f.goal)<38||f.next<clock){
-f.next=clock+2+r()*5
-f.goal=weather==='Snow'?{x:340+r()*220,y:190+r()*160}:{x:50+r()*800,y:45+r()*450}
+const routes=new WeakMap()
+function route(f){
+ if(!routes.has(f))routes.set(f,{pace:.68+r()*.68,turn:1.6+r()*2,phase:r()*tau,next:0,rest:0})
+ return routes.get(f)
 }
-let target=food.reduce((a,b)=>!a||dist(f,b)<dist(f,a)?b:a,null),wave=ripples.at(-1)
-let dest=target||(wave?.call?wave:null)||f.goal
-let diff=Math.atan2(dest.y-f.y,dest.x-f.x)-f.a
-f.a+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*7)
-let v=Math.min(dist(f,dest),dt*(target?162:wave?.call?120:({Rain:115,Sunny:61,Snow:27,Night:18})[weather])*(.85+.15*f.size))
-if(!slow||target||wave){f.x=clamp(f.x+v*Math.cos(f.a),19,881);f.y=clamp(f.y+v*Math.sin(f.a),18,522)}
-if(target&&dist(f,target)<32*f.size+9){
+function assignTreats(){
+ const busy=new Set()
+ for(const p of food){
+  if(!fish.includes(p.owner)||busy.has(p.owner))p.owner=null
+  if(p.owner)busy.add(p.owner)
+ }
+ for(const p of food){
+  if(p.owner)continue
+  let best=Infinity
+  for(const f of fish){
+   if(busy.has(f))continue
+   let score=dist(f,p)/route(f).pace
+   if(score<best){best=score;p.owner=f}
+  }
+  if(p.owner)busy.add(p.owner)
+ }
+ const wave=ripples.at(-1)
+ if(wave?.call&&!wave.follower)wave.follower=fish.filter(f=>!busy.has(f)).sort((a,b)=>dist(a,wave)-dist(b,wave))[0]
+}
+function koi(f,i,dt){
+ const path=route(f),target=food.find(p=>p.owner===f),wave=ripples.at(-1)
+ const lure=target||(wave?.follower===f?wave:null)
+ if(!path.goal||clock>path.next||dist(f,path.goal)<35){
+  path.rest=clock+(path.goal&&r()<.34?.35+r()*1.7:0)
+  path.next=path.rest+3+r()*6
+  path.goal=weather==='Snow'?{x:245+r()*410,y:120+r()*300}:{x:55+r()*790,y:48+r()*444}
+ }
+ let dest=lure||path.goal,dx=dest.x-f.x,dy=dest.y-f.y
+ if(!lure)for(let other of fish){
+  if(other===f)continue
+  let d=dist(f,other)
+  if(d<85){let repel=(85-d)*5/Math.max(d,1);dx+=(f.x-other.x)*repel;dy+=(f.y-other.y)*repel}
+ }
+ let diff=Math.atan2(dy,dx)-f.a+(lure?0:.35*Math.sin(clock*path.pace+path.phase))
+ let turn=Math.atan2(Math.sin(diff),Math.cos(diff))
+ let limit=dt*(lure?6:path.turn)
+ f.a+=clamp(turn,-limit,limit)
+ let speed=lure?158:clock<path.rest?0:({Rain:104,Sunny:64,Snow:25,Night:21})[weather]*(.86+.2*Math.sin(clock*1.2+path.phase))
+ let v=Math.min(dist(f,dest),dt*speed*path.pace*(Math.abs(turn)>1?.25:1))
+ if(!slow||lure){f.x=clamp(f.x+v*Math.cos(f.a),16,884);f.y=clamp(f.y+v*Math.sin(f.a),16,524)}
+
+if(target&&dist(f,target)<32*f.size+14){
 if(target.kind==='Toy'&&clock-target.t<11){target.x=75+r()*750;target.y=70+r()*400}
 else food.splice(food.indexOf(target),1)
 if(target.kind==='Feed'){
@@ -154,7 +173,7 @@ if(f===pair)glow(f.x,f.y,60,'#ff94ccff')
 if(f.rare)star(f.x,f.y-34,14)
 g.save();g.translate(f.x,f.y);g.rotate(f.a);g.scale(f.size,f.size)
 oval(0,8,37,17,'#165f7933')
-let wag=slow?0:Math.sin(clock*7+i)*.23
+let wag=slow?0:Math.sin(clock*7*route(f).pace+route(f).phase)*.23
 for(let j of [-1,1]){oval(-38,6*j-34*wag,18,7,f.tone, -j*.46+wag);oval(0,j*15,14,7,'#fff6decc',j*.55)}
 oval(0,0,34,17,'#fffaf1');oval(-20,2,13,11,f.tone);oval(10,-3,11,13,f.tone)
 for(let j of [-1,1]){oval(23,j*8,3,3,'#463348');oval(24,j*8,1,1,'white')}
@@ -164,57 +183,74 @@ function pond(dt){
 for(let [x,y] of [[65,68],[152,27],[825,456],[745,514],[881,114]]){
 oval(x,y+5,61,45,'#377e77');oval(x,y,61,45,'#71c593')
 for(let j=0;j<9;j++){let a=j*tau/9;oval(x+17*Math.cos(a),y+14*Math.sin(a),20,10,j%2?'#ffacd6':'#fff0fa',a)}oval(x,y,10,9,'#ffe28f')}
-if(weather==='Rain'&&r()<dt*2){let p={x:80+r()*740,y:60+r()*420,t:clock};ripples.push(p);if(fish.length)fish[Math.floor(r()*fish.length)].goal=p}
-fish.forEach((f,i)=>koi(f,i,dt));sky(dt)
+if(weather==='Rain'&&r()<dt*2){let p={x:80+r()*740,y:60+r()*420,t:clock};ripples.push(p);if(fish.length)route(fish[Math.floor(r()*fish.length)]).goal=p}
+assignTreats();fish.forEach((f,i)=>koi(f,i,dt));sky(dt)
 for(let p of food)treat(p)
 let count=ripples.length;ripples=ripples.filter(p=>clock-p.t<2);if(count!==ripples.length)statusText()
 for(let p of ripples){let d=(clock-p.t)/2;g.strokeStyle='rgba(255,255,255,'+(1-d)*.8+')';g.lineWidth=3;g.beginPath();g.ellipse(p.x,p.y,slow?20:d*105,slow?13:d*68,0,0,tau);g.stroke()}
 }
-function castle(x,y){
-pen.save();pen.translate(clamp(x,94,806),clamp(y,163,508))
-oval(5,9,99,22,'#a2613855')
-function tower(x,y,w,h){
-let f=pen.createLinearGradient(x-w/2,0,x+w/2,0)
-f.addColorStop(0,'#ffedbc');f.addColorStop(.55,'#edb876');f.addColorStop(1,'#b67041')
-pen.fillStyle=f;pen.fillRect(x-w/2,y,w,h)
-pen.fillStyle='#ae663e';pen.fillRect(x-w/2,y+7,w,5)
-pen.fillStyle=f;pen.fillRect(x-w/2-3,y,w+6,8)
-for(let j=0;j<3;j++)pen.fillRect(x-w/2-3+j*(w+6)*.4,y-10,(w+6)*.2,13)
-line(x,y+22,x,y+32,'#875132',8)
+const bugs=[],blooms=[],tints=['#ffdf70','#ff99ca','#92ffdc','#c9b1ff']
+function seedGarden(){
+ bugs.length=blooms.length=0
+ for(let i=0;i<14;i++)bugs.push({x:68+i%7*124,y:135+Math.floor(i/7)*150+r()*65,phase:r()*tau,color:tints[i%4],jar:false})
 }
-line(0,-103,0,-153,'#865344',4);pen.fillStyle='#ed659e';pen.beginPath();pen.moveTo(1,-154);pen.lineTo(42,-143);pen.lineTo(1,-131);pen.fill()
-tower(0,-106,67,110);tower(0,-46,105,54);tower(-59,-72,44,82);tower(59,-72,44,82)
-line(0,-14,0,0,'#ffe4ab',34);line(0,-14,0,0,'#834e33',26);pen.restore()
+seedGarden()
+function meadow(){
+ for(let i=0;i<95;i++)star(r()*900,r()*290,r()*3+1,'#ffeaffb0')
+ glow(515,71,123,'#ffdfa175');oval(515,71,49,49,'#fff2ce')
+ for(let j=0;j<3;j++)for(let i=0;i<13;i++)oval(i*84,440+j*65+Math.cos(i*.88+j*2)*40,160,140,['#625392','#42457a','#233c5b'][j])
+ for(let i=0;i<550;i++){
+ let x=r()*900,y=540-r()*72
+ line(x,y+70,x+Math.sin(i)*16,y,['#24475a','#356771','#4e8586'][i%3],3)
+ if(i%6===0)oval(x,y,3,5,i%2?'#f89bc5':'#e4b5ff',i)
+ }
+ for(let x of [0,900])for(let j=0;j<22;j++){
+ let u=x+(x?-1:1)*j*14,h=180-j*6+30*Math.sin(j*3)
+ line(u,0,u,h,'#325267',3)
+ for(let y=6;y<h;y+=15)oval(u+6*Math.sin(y),y,8,16,y%2?'#235064':'#407374',Math.sin(y))
+ if(j%3===0){glow(u,h,37,'#ffafbc70');oval(u,h,7,12,'#ffcdca')}
+ }
+}
+function jarCount(){return bugs.filter(b=>b.jar).length}
+function garden(){
+ let t=slow?0:clock
+ for(let p of blooms){
+ let s=slow?1:clamp((clock-p.at)*2,0,1)
+ line(p.x,540,p.x,p.y,'#61b59c',5);oval(p.x+13,p.y+32,18,7,'#71cdb0',-.55)
+ glow(p.x,p.y,64,p.color+'70')
+ for(let i=0;i<6;i++){let a=i*pi/3;oval(p.x+16*s*Math.cos(a),p.y+16*s*Math.sin(a),17*s,9*s,p.color,a)}
+ oval(p.x,p.y,9*s,9*s,'#fff7bb')
+ }
+ glow(450,418,132,jarCount()?'#ffdc8c88':'#a0dbff44')
+ g.beginPath();g.roundRect(393,352,114,148,28);g.fillStyle='#b9eaff39';g.fill();g.lineWidth=4;g.strokeStyle='#e7ffffbc';g.stroke()
+ line(406,385,406,453,'#ffffff88',5);line(411,350,489,350,'#b96690',18);line(411,346,489,346,'#ffc4de',10)
+ for(let b of bugs){
+ let a=t*.72+b.phase
+ b.p={x:b.jar?450+32*Math.cos(a):b.x+41*Math.sin(a),y:b.jar?425+47*Math.sin(a*1.5):b.y+43*Math.sin(a*1.4)}
+ let {x,y}=b.p
+ glow(x,y,42+9*Math.sin(3*a),b.color+'bb')
+ for(let j of [-1,1])oval(x+j*8,y-8,5,10,'#ffffffad',j*.8)
+ oval(x,y,8,10,b.color);oval(x,y+3,5,5,'#fffdda')
+ }
+}
+function catchBug(p){
+ if(p.x>385&&p.x<515&&p.y>340&&p.y<510)return release()
+ let b=bugs.filter(b=>!b.jar&&b.p).sort((a,b)=>dist(a.p,p)-dist(b.p,p))[0]
+ if(b&&dist(p,b.p)<52){b.jar=true;burst(b.p.x,b.p.y,12,b.color);statusText()}
+}
+function release(){
+ for(let b of bugs)if(b.jar){
+ b.jar=false;b.p=null
+ let x=30+r()*840
+ if(x>350&&x<550)x+=x<450?-140:140
+ blooms.push({x,y:366+r()*134,color:b.color,at:clock})
+ burst(450,353,7,b.color)
+ }
+ blooms.splice(0,Math.max(0,blooms.length-42));statusText()
 }
 
-function sweep(a,b){
-pen.save();pen.translate(450,270);pen.scale(1,.59)
-for(let z of [0,pi]){pen.save();pen.beginPath();pen.moveTo(0,0);pen.arc(0,0,530,a+z-.015,b+z+.015);pen.clip();pen.setTransform(1,0,0,1,0,0);pen.drawImage(base,0,0);pen.restore()}
-pen.restore()
-}
-function spinner(dt){
-if(spin){
-let s=art.sand.at(-1)
-if(s?.tool!=='Sweep'){s={tool:'Sweep',pts:[{x:arm,y:arm}]};art.sand.push(s);statusText()}
-let a=arm;arm+=dt*.57;s.pts[0].y=arm
-pen=paper.getContext('2d');sweep(a,arm);pen=g
-}
-}
-function bar(){
-let dx=525*Math.cos(arm),dy=310*Math.sin(arm)
-for(let [d,w,col] of [[6,22,'#8f493f66'],[0,20,'#995548'],[0,15,'#eb996d'],[-4,4,'#ffdfac']])line(450-dx,270-dy+d,450+dx,270+dy+d,col,w)
-oval(450,270,26,26,'#a85469');oval(450,267,23,23,'#ffacc0');star(450,267,15)
-}
 function mark(s,i){
 let {x,y}=s.pts[i],prev=s.pts[i-1]||{x:x+.1,y},b=s.tool
-if(b==='Sweep')return sweep(x,y)
-if(b==='Pearl'){oval(x,y+6,17,15,'#86576266');glow(x,y,30,'#fff9d5ef');oval(x,y,15,15,'#eeccec');oval(x-3,y-3,12,12,'#fff2fb');oval(x-6,y-8,5,4,'white');return}
-if(b==='Starfish'){for(let j=0;j<5;j++){let a=j*tau/5-1.4;line(x,y,x+32*Math.cos(a),y+32*Math.sin(a),'#fa7662',17);for(let k=1;k<4;k++)oval(x+10*k*Math.cos(a),y+10*k*Math.sin(a),2,2,'#ffdab8')}return}
-if(b==='Pebbles'){for(let j of [-1,0,1]){oval(x+j*20,y+j*j*12,14,10,'#826473');oval(x+j*20,y+j*j*12-4,14,10,['#a4d6cd','#caacc9','#fff0ce'][j+1])}return}
-if(b==='Blossom'){for(let j=0;j<5;j++)oval(x+19*Math.cos(j*tau/5),y+19*Math.sin(j*tau/5),15,15,'#fff1f5');oval(x,y,11,11,'#ffc356');return}
-if(b==='Crab'){for(let j of [-1,1]){for(let k of [-1,0,1])line(x,y,x+j*34,y+12*k+7,'#dd4d57',6);oval(x+j*33,y-12,11,13,'#ff6764')}oval(x,y,26,20,'#ff776a');for(let j of [-1,1])oval(x+9*j,y-4,3,5,'#532841');return}
-if(b==='Castle')return castle(x,y)
-if(b==='Shells'){for(let j=-3;j<=3;j++){let a=j*.37;line(x,y,x+30*Math.sin(a),y-30*Math.cos(a),j%2?'#ffa69f':'#fff0dc',12)}return}
 if(b==='Stitch'){if(i||s.start){let p=i?prev:s.start;line(p.x,p.y,x,y,'#ffbaff60',7);line(p.x,p.y,x,y,'#fff2db',2)}
 glow(x,y,48,'#ffbdf58a');star(x,y,16);return}
 if(b==='Stardust'||b==='Aurora'){
@@ -222,14 +258,7 @@ let col=['#fdbbff','#9afaff','#fff4a8','#afadff'][Math.floor(i/7)%4]
 if(b==='Aurora'){glow(x,y,57,col+'27');line(prev.x,prev.y,x,y,col+'af',3)}
 else{glow(x,y,23,col+'60');star(x,y,3+i%6,col)}
 return}
-if(b==='Smooth'){pen.save();pen.beginPath();pen.arc(x,y,32,0,tau);pen.clip();pen.drawImage(base,0,0);pen.restore();return}
-let mound=b==='Dunes',w=mound?35:b==='Finger'?17:4
-for(let d of b==='Rake'?[-28,-14,0,14,28]:[0]){
-let u=x+d,v=y+d*.66
-line(prev.x+d,prev.y+d*.66+w*.3,u,v+w*.3,mound?'#b57b4c':'#ffe7b5',w*2)
-line(prev.x+d,prev.y+d*.66-w*.3,u,v-w*.3,mound?'#ffe8b8':'#b88054',w*2)
-line(prev.x+d,prev.y+d*.66,u,v,mound?'#f6ce92':'#d39c64',w*1.65)
-}}
+}
 function paint(s,i){pen=paper.getContext('2d');mark(s,i);pen=g}
 function rebuild(){paper.getContext('2d').drawImage(base,0,0);for(let s of art[mode]||[])s.pts.forEach((_,i)=>paint(s,i));statusText()}
 function burst(x,y,n,col){
@@ -257,11 +286,9 @@ if(n!==art.stars.length)statusText()
 function render(now){
 let dt=clamp((now-last)/1000,0,.06);last=now;clock+=dt
 if(mode==='stars'&&art.stars.length)fading()
-if(mode==='sand'&&scene==='Spinner')spinner(dt)
 g.drawImage(paper,0,0)
-if(mode==='sand'&&scene==='Spinner')bar()
 if(mode==='pond')pond(dt)
-if(mode==='sand')g.drawImage(grain,0,0)
+if(mode==='garden')garden()
 if(mode==='stars'&&!slow)for(let i=0;i<22;i++)star(i*131%895,25+i*73%492,4+3*Math.sin(clock*1.7+i))
 particles=particles.filter(p=>clock-p.t<1.45)
 for(let p of particles){let t=clock-p.t;g.globalAlpha=1-t/1.45;star(p.x+t*p.vx,p.y+t*p.vy,7-t*4,p.col)}g.globalAlpha=1
@@ -270,51 +297,48 @@ if(keys&&document.activeElement===c){g.strokeStyle='#fff';g.strokeRect(kx-9,ky-9
 frame=requestAnimationFrame(render)
 }
 function statusText(){
-$('#status').textContent=mode==='pond'?(notice||[fish.length+' koi',held.length+' held',visitor?'★ Rare visitor! Try the net.':fish.length>=30?'Pond full':fish.filter(f=>f.size>=1).length<2?'Two adults needed to breed':(6-fed)+' adult bites to a baby'].join(' · ')):mode==='stars'?'Your traces fade away in five seconds.':scene==='Spinner'?'The rotating bar levels the sand. Pause it to decorate.':'♡ Tap to stamp or drag to draw.'
-$('#undo').disabled=mode==='pond'?!food.length&&!ripples.length:!art[mode].length
+$('#status').textContent=mode==='pond'?(notice||[fish.length+' koi',held.length+' held',visitor?'★ Rare visitor! Try the net.':fish.length>=30?'Pond full':fish.filter(f=>f.size>=1).length<2?'Two adults needed to breed':(6-fed)+' adult bites to a baby'].join(' · ')):mode==='stars'?'Your traces fade away in five seconds.':jarCount()+' in the jar ♡ '+blooms.length+' flowers in bloom'
+$('#undo').disabled=mode==='pond'?!food.length&&!ripples.length:mode==='garden'?!jarCount():!art[mode].length
 }
-const drawings={Sunset:art.sand,Lagoon:[],Lavender:[],Spinner:[]}
 function options(){
 let box=$('#options');box.replaceChildren()
 function menu(label,items,active,change){let s=document.createElement('select');s.ariaLabel=label;for(let k of items)s.append(new Option(k,k,false,k===active));s.onchange=()=>change(s.value);box.append(label,s);return s}
 function action(name,fn){let b=document.createElement('button');b.textContent=name;b.onclick=fn;box.append(b);return b}
 if(mode==='pond'){
-menu('Weather',Object.keys(skies),weather,v=>{weather=v;fish.forEach(f=>delete f.goal);background();rebuild();controls();say(hints[v])})
+menu('Weather',Object.keys(skies),weather,v=>{weather=v;fish.forEach(f=>routes.delete(f));background();rebuild();controls();say(hints[v])})
 let color=document.createElement('input');color.type='color';color.ariaLabel='Requested koi color';color.value=pick;color.oninput=()=>pick=color.value;box.append(color)
 action('Request koi',()=>{if(fish.length>=30)return say('Use the net to make room.');fish.push({...baby(0),tone:pick,x:100+r()*700,y:70+r()*400});save();say('Your new koi has arrived!')})
 if(held.length){
 let s=menu('Pool',held.map((f,i)=>(i+1)+' '+(f.rare?'★ ':'')+f.tone),null,()=>{})
 action('Release',()=>{if(fish.length>=30)return say('Pond full.');fish.push({...held.splice(s.selectedIndex,1)[0],x:450,y:270});save();controls();say('Welcome back!')})
 }}
-if(mode==='sand'){
-menu('Scene',Object.keys(beaches),scene,v=>{scene=v;spin=v==='Spinner'&&!slow;art.sand=drawings[v];background();rebuild();controls()})
-if(scene==='Spinner')action(spin?'Pause arm':'Spin arm',()=>{spin=!spin;options()})
-}}
+}
 function controls(){
 options()
 $('#tools').replaceChildren()
 function button(name,on,action){let b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',on);b.onclick=action;$('#tools').append(b)}
 choices[mode].forEach(name=>button(name,name===tool,()=>{tool=selected[mode]=name;pair=null;controls()}))
 if(mode==='stars')button(sound?'♫ Chimes on':'♫ Chimes off',sound,()=>{if(!sound){audio??=new AudioContext();audio.resume();sound=true;lastNote=-1;chime()}else{sound=false;audio.suspend()}controls()})
-$('#hint').textContent=({Feed:'Feed adults for babies or feed little koi to help them grow.',Net:'Tap a koi to move it to the pool. Catch sparkling visitors before they leave!',Breed:'Tap two different grown koi to hatch a baby in their colors.',Bubbles:'Blow bubbles for the koi to pop.',Toy:'Toss a beach ball for your koi to chase.',Flowers:'Float a blossom to call your koi together.',Ripples:'Touch the water and the koi will follow.',Castle:'Tap to build a castle. Add shells or rake a moat around it.',Stitch:'Connect the stars to make your own constellation.',Aurora:'Sweep across the sky to leave a ribbon of color.',Stardust:'Scatter tiny stars wherever you touch.'})[tool]||'Choose a tool and trace a pattern in the soft sand.'
+$('#hint').textContent=({Feed:'Feed adults for babies or feed little koi to help them grow.',Net:'Tap a koi to move it to the pool. Catch sparkling visitors before they leave!',Breed:'Tap two different grown koi to hatch a baby in their colors.',Bubbles:'Blow bubbles for the koi to pop.',Toy:'Toss a beach ball for your koi to chase.',Flowers:'Float a blossom to call your koi together.',Ripples:'Touch the water to call a nearby koi.',Catch:'Tap or sweep over fireflies to collect them. Tap the jar to grow flowers.',Stitch:'Connect the stars to make your own constellation.',Aurora:'Sweep across the sky to leave a ribbon of color.',Stardust:'Scatter tiny stars wherever you touch.'})[tool]||''
 }
 function setup(){
-drag=false;stroke=null;particles=[];mode=Object.hasOwn(choices,location.hash.slice(1))?location.hash.slice(1):'pond';tool=selected[mode]
+drag=false;stroke=null;particles=[];if(location.hash==='#sand')location.replace('#garden');mode=Object.hasOwn(choices,location.hash.slice(1))?location.hash.slice(1):'pond';tool=selected[mode]
 document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+mode))
 c.ariaLabel=mode+' • Use arrows and space to play'
-$('#undo').textContent=mode==='pond'?'Clear water':'♡ Undo'
+$('#undo').textContent=mode==='pond'?'Clear water':mode==='garden'?'✧ Release fireflies':'♡ Undo'
 $('#reset').textContent=mode==='pond'?'Reset family':'↻ Start fresh'
 controls();background();rebuild()
 }
 function add(p,first){
 if(mode==='pond'){
 tapPond(p);return}
+if(mode==='garden'){if(first||p.y<340)catchBug(p);return}
 let list=art[mode]
 if(first){stroke={tool,pts:[],start:tool==='Stitch'&&list.at(-1)?.tool==='Stitch'?list.at(-1).pts.at(-1):null};list.push(stroke)}
 if(!stroke)return;if(!list.includes(stroke)){stroke={tool,pts:[]};list.push(stroke)}
 let prev=stroke.pts.at(-1)
-if(prev&&dist(p,prev)<(tool==='Stitch'?55:['Shells','Pearl','Crab','Pebbles','Starfish','Blossom'].includes(tool)?75:6))return
-let steps=prev&&['Smooth','Aurora','Stardust'].includes(tool)?Math.ceil(dist(p,prev)/8):1
+if(prev&&dist(p,prev)<(tool==='Stitch'?55:6))return
+let steps=prev&&['Aurora','Stardust'].includes(tool)?Math.ceil(dist(p,prev)/8):1
 for(let j=1;j<=steps;j++){stroke.pts.push(j===steps?p:{x:prev.x+(p.x-prev.x)*j/steps,y:prev.y+(p.y-prev.y)*j/steps});stroke.pts.at(-1).born=performance.now();paint(stroke,stroke.pts.length-1)}
 if(mode==='stars'){burst(p.x,p.y,first?22:4,'#fff5ca');chime()}
 if(first)statusText()
@@ -324,13 +348,13 @@ function net(p){g.save();g.translate(p.x,p.y);line(22,22,78,78,'#90436b',12);lin
 c.onpointerleave=()=>netCursor=null
 let keys=false,kx=450,ky=270
 function point(e){let b=c.getBoundingClientRect();return {x:clamp((e.clientX-b.left)*900/b.width,0,900),y:clamp((e.clientY-b.top)*540/b.height,0,540)}}
-c.onpointerdown=e=>{if(!e.isPrimary)return;keys=false;netCursor=point(e);c.setPointerCapture(e.pointerId);drag=tool!=='Castle'&&(mode!=='pond'||tool==='Ripples');add(point(e),true)}
+c.onpointerdown=e=>{if(!e.isPrimary)return;keys=false;netCursor=point(e);c.setPointerCapture(e.pointerId);drag=(mode!=='pond'||tool==='Ripples');add(point(e),true)}
 c.onpointermove=e=>{netCursor=point(e);if(drag&&e.isPrimary)add(point(e),false)}
 c.onlostpointercapture=c.onpointercancel=()=>drag=false
 c.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key))return;e.preventDefault();keys=true
 kx=clamp(kx+20*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),10,890);ky=clamp(ky+20*((e.key==='ArrowDown')-(e.key==='ArrowUp')),10,530)
 if(e.key===' '||e.key==='Enter')add({x:kx,y:ky},true)}
-$('#undo').onclick=()=>{if(mode==='pond'){food=[];ripples=[]}else{if(mode==='sand'&&spin){spin=false;options()}art[mode].pop()}rebuild()}
-$('#reset').onclick=()=>{if(mode==='pond'){if(!confirm('Reset to three koi? This removes all saved and caught koi, including those in the holding pool.'))return;food=[];ripples=[];fed=0;held=[];pair=null;visitor=null;notice='';family();save();controls()}else art[mode].length=0;particles=[];rebuild()}
+$('#undo').onclick=()=>{if(mode==='garden')return release();if(mode==='pond'){food=[];ripples=[]}else art[mode].pop();rebuild()}
+$('#reset').onclick=()=>{if(mode==='pond'){if(!confirm('Reset to three koi? This removes all saved and caught koi, including those in the holding pool.'))return;food=[];ripples=[];fed=0;held=[];pair=null;visitor=null;notice='';family();save();controls()}else if(mode==='garden')seedGarden();else art[mode].length=0;particles=[];rebuild()}
 onhashchange=setup;setup();frame=requestAnimationFrame(render)
 </script></html>
